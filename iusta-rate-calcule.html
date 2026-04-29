@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IUSTA · RATE / CALCULE — Hukuki Hesaplama Platformu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:        #0e0d0b;
+  --bg-soft:   #15130f;
+  --bg-card:   #181612;
+  --line:      #2a2620;
+  --line-soft: #1f1c17;
+  --ink:       #ede6d4;
+  --ink-soft:  #c9c0aa;
+  --muted:     #7a7565;
+  --gold:      #c9a35b;
+  --gold-soft: #8d7338;
+  --crimson:   #b65a4d;
+  --olive:     #8a9663;
+  --hairline:  rgba(237,230,212,.10);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;font-weight:400;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(201,163,91,.06), transparent 60%),
+    radial-gradient(900px 500px at -5% 30%, rgba(182,90,77,.04), transparent 60%),
+    var(--bg);
+  min-height:100vh;
+  background-attachment:fixed;
+}
+::selection{background:var(--gold);color:#000}
+
+/* ── grain overlay for atmosphere ─────────────────────────────── */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.035;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode:overlay;
+}
+
+/* ── shell ────────────────────────────────────────────────────── */
+.shell{max-width:1180px;margin:0 auto;padding:0 32px;position:relative;z-index:2}
+
+/* ── topbar ───────────────────────────────────────────────────── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:28px 0 22px;border-bottom:1px solid var(--hairline);
+}
+.brand{display:flex;align-items:baseline;gap:14px;text-decoration:none;color:var(--ink)}
+.brand .mark{
+  font-family:'Fraunces',serif;font-weight:300;font-size:30px;letter-spacing:.02em;
+  font-variation-settings:"opsz" 144;
+}
+.brand .mark em{font-style:italic;color:var(--gold);font-weight:400}
+.brand .sep{color:var(--muted);font-size:14px;letter-spacing:.3em;text-transform:uppercase}
+.brand .sub{font-family:'IBM Plex Mono',monospace;color:var(--muted);font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+.topbar .meta{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.topbar .meta span{color:var(--gold)}
+
+/* ── hero ─────────────────────────────────────────────────────── */
+.hero{padding:80px 0 64px;border-bottom:1px solid var(--hairline);position:relative}
+.hero .eyebrow{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.32em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:22px;
+}
+.hero h1{
+  font-family:'Fraunces',serif;font-weight:300;
+  font-variation-settings:"opsz" 144;
+  font-size:clamp(44px,7vw,92px);line-height:.98;letter-spacing:-.02em;
+  margin:0 0 28px;max-width:14ch;
+}
+.hero h1 em{font-style:italic;color:var(--gold);font-weight:400}
+.hero h1 .slash{color:var(--muted);font-style:normal;margin:0 .15em;font-weight:300}
+.hero p.lead{
+  max-width:62ch;color:var(--ink-soft);font-size:17px;line-height:1.65;margin:0 0 36px;
+}
+.hero .pillrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.pill{
+  border:1px solid var(--line);background:var(--bg-soft);
+  padding:7px 14px;border-radius:999px;font-size:12px;
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;color:var(--ink-soft);
+}
+.pill .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-right:8px;vertical-align:middle}
+
+/* corner ornament */
+.hero .ornament{
+  position:absolute;right:0;top:88px;width:240px;height:240px;opacity:.55;
+  pointer-events:none;
+}
+
+/* ── nav tabs ─────────────────────────────────────────────────── */
+.tabs{
+  display:flex;gap:0;flex-wrap:wrap;
+  border-bottom:1px solid var(--hairline);
+  margin-top:48px;
+}
+.tab{
+  background:none;border:none;color:var(--muted);
+  padding:18px 22px 16px;cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;font-size:12px;
+  letter-spacing:.16em;text-transform:uppercase;
+  position:relative;transition:color .2s ease;
+}
+.tab:hover{color:var(--ink-soft)}
+.tab .num{color:var(--gold-soft);margin-right:10px;font-weight:500}
+.tab.active{color:var(--ink)}
+.tab.active::after{
+  content:"";position:absolute;left:22px;right:22px;bottom:-1px;height:1px;
+  background:var(--gold);
+}
+
+/* ── module ───────────────────────────────────────────────────── */
+.module{display:none;padding:56px 0 80px}
+.module.active{display:block}
+.module-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:40px;flex-wrap:wrap}
+.module-head h2{
+  font-family:'Fraunces',serif;font-weight:300;
+  font-variation-settings:"opsz" 144;
+  font-size:clamp(32px,4.5vw,52px);line-height:1.05;letter-spacing:-.01em;
+  margin:0 0 8px;max-width:18ch;
+}
+.module-head h2 em{font-style:italic;color:var(--gold);font-weight:400}
+.module-head .desc{color:var(--ink-soft);max-width:54ch;font-size:15px;line-height:1.65;margin:0}
+.module-head .index{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.32em;
+  text-transform:uppercase;color:var(--muted);min-width:120px;text-align:right;
+}
+.module-head .index span{color:var(--gold)}
+
+/* ── grid layout ──────────────────────────────────────────────── */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px}
+@media(max-width:880px){.grid,.grid-3{grid-template-columns:1fr}}
+
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--line);
+  padding:32px;
+  position:relative;
+}
+.card::before{
+  content:"";position:absolute;left:0;top:0;width:24px;height:1px;background:var(--gold);
+}
+.card h3{
+  font-family:'Fraunces',serif;font-weight:400;font-variation-settings:"opsz" 36;
+  font-size:20px;letter-spacing:-.005em;margin:0 0 4px;color:var(--ink);
+}
+.card .card-sub{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:24px;
+}
+
+/* ── form ─────────────────────────────────────────────────────── */
+.field{margin-bottom:18px}
+.field label{
+  display:block;
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:8px;
+}
+.field label .req{color:var(--crimson)}
+.input,select,textarea{
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--line);
+  color:var(--ink);
+  padding:13px 14px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:14px;font-weight:400;
+  letter-spacing:.01em;
+  transition:border-color .15s,background .15s;
+  outline:none;
+  border-radius:0;
+  -moz-appearance:textfield;
+}
+.input::-webkit-outer-spin-button,.input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.input:focus,select:focus,textarea:focus{border-color:var(--gold);background:#0a0907}
+.input.suffix-tl{padding-right:42px}
+.field-with-suffix{position:relative}
+.field-with-suffix .suffix{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);
+  letter-spacing:.08em;pointer-events:none;
+}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+select{
+  appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='none' stroke='%237a7565' stroke-width='1.4' d='M1 1l4 4 4-4'/></svg>");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;
+}
+
+/* checkbox */
+.check{display:flex;align-items:flex-start;gap:10px;cursor:pointer;user-select:none;font-size:13px;color:var(--ink-soft);margin-top:4px;line-height:1.45}
+.check input{position:absolute;opacity:0;pointer-events:none}
+.check .box{
+  width:16px;height:16px;border:1px solid var(--line);background:var(--bg);
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  margin-top:1px;transition:all .15s;
+}
+.check input:checked + .box{background:var(--gold);border-color:var(--gold)}
+.check input:checked + .box::after{content:"";width:8px;height:5px;border:1.5px solid #0e0d0b;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.check:hover .box{border-color:var(--gold-soft)}
+
+/* button */
+.btn{
+  width:100%;padding:14px 20px;
+  background:var(--ink);color:var(--bg);
+  border:1px solid var(--ink);
+  font-family:'IBM Plex Mono',monospace;font-size:12px;
+  letter-spacing:.22em;text-transform:uppercase;font-weight:500;
+  cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-top:8px;
+}
+.btn:hover{background:var(--gold);border-color:var(--gold);color:#0e0d0b}
+.btn .arr{font-family:'Fraunces',serif;font-size:18px;font-weight:300;line-height:1}
+.btn-ghost{background:none;color:var(--ink-soft);border-color:var(--line)}
+.btn-ghost:hover{background:transparent;color:var(--gold);border-color:var(--gold)}
+
+/* ── result panel ─────────────────────────────────────────────── */
+.result{
+  background:linear-gradient(180deg,#13110d 0%,#100e0b 100%);
+  border:1px solid var(--line);
+  padding:32px;
+  position:relative;
+  min-height:100%;
+}
+.result::before{
+  content:"";position:absolute;left:0;top:0;width:24px;height:1px;background:var(--crimson);
+}
+.result-eye{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:8px;
+}
+.result-title{
+  font-family:'Fraunces',serif;font-weight:300;font-variation-settings:"opsz" 144;
+  font-size:24px;margin:0 0 24px;letter-spacing:-.005em;
+}
+.result-title em{font-style:italic;color:var(--gold)}
+
+.bigfig{
+  font-family:'Fraunces',serif;font-weight:300;font-variation-settings:"opsz" 144;
+  font-size:clamp(34px,4.6vw,52px);letter-spacing:-.018em;line-height:1;
+  margin:6px 0 4px;color:var(--ink);
+}
+.bigfig small{font-size:.42em;color:var(--muted);font-family:'IBM Plex Mono',monospace;letter-spacing:.18em;margin-left:8px;font-weight:400;text-transform:uppercase}
+.bigfig-cap{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+
+.kv{
+  display:grid;grid-template-columns:1fr auto;gap:8px 18px;
+  padding:14px 0;border-top:1px solid var(--line-soft);
+  font-size:14px;
+}
+.kv:last-child{border-bottom:1px solid var(--line-soft)}
+.kv .k{color:var(--ink-soft);font-family:'IBM Plex Sans',sans-serif}
+.kv .v{font-family:'IBM Plex Mono',monospace;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.kv.minus .v{color:var(--crimson)}
+.kv.plus .v{color:var(--olive)}
+.kv.total{padding:18px 0;border-top:1px solid var(--gold);border-bottom:none}
+.kv.total .k{font-family:'Fraunces',serif;font-style:italic;font-size:16px;color:var(--gold)}
+.kv.total .v{font-size:18px;color:var(--gold)}
+
+.empty{color:var(--muted);font-size:14px;padding:60px 0;text-align:center;font-style:italic;font-family:'Fraunces',serif;font-weight:300}
+
+/* ── tables (interest breakdown) ──────────────────────────────── */
+.tbl-wrap{overflow-x:auto;margin-top:18px;border:1px solid var(--line)}
+table.iusta{
+  width:100%;border-collapse:collapse;
+  font-family:'IBM Plex Mono',monospace;font-size:13px;
+}
+table.iusta th{
+  background:var(--bg-soft);text-align:left;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--muted);font-weight:500;padding:12px 14px;border-bottom:1px solid var(--line);
+}
+table.iusta td{
+  padding:13px 14px;border-bottom:1px solid var(--line-soft);
+  color:var(--ink-soft);font-variant-numeric:tabular-nums;
+}
+table.iusta tr:last-child td{border-bottom:none}
+table.iusta tr.sumrow{background:rgba(201,163,91,.04)}
+table.iusta tr.sumrow td{color:var(--gold);font-weight:500}
+table.iusta td.right,table.iusta th.right{text-align:right}
+
+/* row controls (interest year rows) */
+.year-row{
+  display:grid;grid-template-columns:120px 1fr 70px;
+  gap:12px;align-items:center;
+  padding:8px 0;border-bottom:1px dashed var(--line-soft);
+}
+.year-row:last-child{border-bottom:none}
+.year-row .label{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);letter-spacing:.04em}
+.year-row .input{padding:9px 10px;font-size:13px}
+.year-row .delete{
+  background:none;border:1px solid var(--line);color:var(--muted);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;
+  padding:9px 0;cursor:pointer;transition:all .15s;
+}
+.year-row .delete:hover{color:var(--crimson);border-color:var(--crimson)}
+
+/* settings panel */
+details.settings{
+  border-top:1px solid var(--line-soft);margin-top:22px;padding-top:18px;
+}
+details.settings summary{
+  cursor:pointer;list-style:none;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--muted);user-select:none;
+  display:flex;align-items:center;gap:10px;
+}
+details.settings summary::-webkit-details-marker{display:none}
+details.settings summary::before{content:"+";color:var(--gold);font-size:14px;width:14px;text-align:center}
+details[open].settings summary::before{content:"−"}
+details.settings summary:hover{color:var(--ink-soft)}
+details.settings .body{margin-top:18px}
+
+/* overview */
+.intro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:48px 0}
+@media(max-width:880px){.intro-grid{grid-template-columns:1fr}}
+.intro-card{
+  border-top:1px solid var(--gold);padding-top:24px;
+}
+.intro-card .num{
+  font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:46px;
+  color:var(--gold);line-height:1;margin-bottom:14px;
+  font-variation-settings:"opsz" 144;
+}
+.intro-card h4{
+  font-family:'Fraunces',serif;font-weight:400;font-variation-settings:"opsz" 36;
+  font-size:18px;margin:0 0 8px;color:var(--ink);letter-spacing:-.005em;
+}
+.intro-card p{color:var(--ink-soft);font-size:14px;line-height:1.6;margin:0}
+
+.legal-block{
+  background:var(--bg-soft);border:1px solid var(--line);
+  padding:36px;margin:48px 0 0;
+  display:grid;grid-template-columns:140px 1fr;gap:32px;
+}
+@media(max-width:680px){.legal-block{grid-template-columns:1fr}}
+.legal-block .tag{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--gold);
+  padding-top:6px;border-top:1px solid var(--gold);align-self:start;
+}
+.legal-block .body{font-size:14px;color:var(--ink-soft);line-height:1.7}
+.legal-block .body strong{color:var(--ink);font-weight:500}
+
+.cite{
+  font-family:'Fraunces',serif;font-style:italic;font-weight:300;
+  font-variation-settings:"opsz" 144;
+  font-size:18px;line-height:1.55;color:var(--ink-soft);
+  border-left:2px solid var(--gold);padding:6px 0 6px 22px;
+  margin:24px 0;max-width:62ch;
+}
+.cite .src{display:block;font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+
+/* footer */
+footer{
+  border-top:1px solid var(--hairline);
+  margin-top:80px;padding:42px 0 56px;
+  display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px;
+  font-size:13px;color:var(--muted);
+}
+@media(max-width:880px){footer{grid-template-columns:1fr;gap:24px}}
+footer h5{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+footer p{margin:0 0 8px;line-height:1.6}
+footer .colophon{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
+footer a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--line)}
+footer a:hover{color:var(--gold);border-color:var(--gold)}
+
+.warn{
+  font-size:12px;color:var(--muted);font-style:italic;
+  border-left:2px solid var(--crimson);padding:8px 0 8px 14px;margin:18px 0;line-height:1.55;
+}
+.warn strong{color:var(--crimson);font-style:normal}
+
+.helper{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5;font-family:'IBM Plex Sans',sans-serif}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.module.active>*{animation:fadeUp .45s ease both}
+.module.active>*:nth-child(2){animation-delay:.06s}
+.module.active>*:nth-child(3){animation-delay:.12s}
+
+/* dilim editor */
+.bracket{display:grid;grid-template-columns:1fr 1fr 70px;gap:10px;margin-bottom:8px}
+.bracket .input{padding:9px 10px;font-size:12px}
+.bracket button{
+  background:none;border:1px solid var(--line);color:var(--muted);cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+}
+.bracket button:hover{color:var(--crimson);border-color:var(--crimson)}
+.add-row{
+  background:none;border:1px dashed var(--line);color:var(--muted);
+  width:100%;padding:10px;cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  transition:all .15s;
+}
+.add-row:hover{color:var(--gold);border-color:var(--gold)}
+
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- top bar -->
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="mark">IUSTA<em>·</em></span>
+      <span class="sep">Rate / Calcule</span>
+    </a>
+    <div class="meta">v 0.1 · Pilot · <span>Ankara Barosu</span></div>
+  </header>
+
+  <!-- hero -->
+  <section class="hero">
+    <div class="eyebrow">— Hukuki Hesaplama Platformu</div>
+    <h1>Hesabın <em>doğruluğu</em>, <span class="slash">/</span> hakkın <em>tesisidir</em>.</h1>
+    <p class="lead">
+      İşçilik alacaklarında brüt-net dönüşümünden, Yargıtay içtihatlarına uygun yıllık dönem bazlı en yüksek mevduat faizi
+      hesaplamasına kadar; meslektaşın gündelik pratiğindeki kritik hesapları, denetlenebilir ve standart bir altyapıda
+      güvenle yapmasını sağlayan kapalı devre veri ve hesaplama platformu.
+    </p>
+    <div class="pillrow">
+      <span class="pill"><span class="dot"></span>Brüt / Net Dönüşüm</span>
+      <span class="pill"><span class="dot"></span>İşçilik Alacağı Faizi</span>
+      <span class="pill"><span class="dot"></span>Döviz Alacağı Faizi</span>
+      <span class="pill"><span class="dot"></span>Yargıtay İçtihat Uyumu</span>
+    </div>
+
+    <!-- subtle ornamental glyph -->
+    <svg class="ornament" viewBox="0 0 200 200" fill="none" stroke="currentColor" style="color:var(--gold)" stroke-width=".5">
+      <circle cx="100" cy="100" r="90"/>
+      <circle cx="100" cy="100" r="60"/>
+      <line x1="10" y1="100" x2="190" y2="100"/>
+      <line x1="100" y1="10" x2="100" y2="190"/>
+      <text x="100" y="105" text-anchor="middle" font-family="Fraunces,serif" font-style="italic" font-size="36" fill="currentColor" stroke="none">§</text>
+    </svg>
+  </section>
+
+  <!-- nav -->
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="overview"><span class="num">I.</span>Genel Bakış</button>
+    <button class="tab" data-tab="brutnet"><span class="num">II.</span>Brüt → Net</button>
+    <button class="tab" data-tab="netbrut"><span class="num">III.</span>Net → Brüt</button>
+    <button class="tab" data-tab="iscifaiz"><span class="num">IV.</span>İşçilik Faizi</button>
+    <button class="tab" data-tab="dovizfaiz"><span class="num">V.</span>Döviz Faizi</button>
+  </nav>
+
+  <!-- ───────────────────────── overview ───────────────────────── -->
+  <section class="module active" data-pane="overview">
+    <div class="module-head">
+      <div>
+        <h2>Yapısal bir <em>sorunu</em> çözmek için kurulmuş bir<br>kapalı devre <em>hesaplama mimarisi.</em></h2>
+        <p class="desc">
+          UYAP da dahil mevcut sistemler yalnızca TCMB azami faiz verilerini esas almakta; oysa mevzuat,
+          fiilen uygulanan en yüksek banka mevduat faizinin işletilmesini emretmektedir. Bu boşluk
+          icra şikâyetleri, tahsilat gecikmeleri ve mesleki sorumluluk riski doğurmaktadır.
+        </p>
+      </div>
+      <div class="index">No. <span>0.1</span></div>
+    </div>
+
+    <div class="cite">
+      “…fiilen uygulanan en yüksek banka mevduat faizinin işletilmesi gerekir.”
+      <span class="src">Yargıtay HGK · E. 2017/8-1675 · K. 2021/528 · 27.04.2021</span>
+    </div>
+
+    <div class="intro-grid">
+      <div class="intro-card">
+        <div class="num">i.</div>
+        <h4>Standart hesaplama motoru</h4>
+        <p>İşçilik alacaklarında brütten nete ve netten brüte dönüşüm; mevzuat ve içtihat değişikliklerini tarih bazında uygulayan bir motor.</p>
+      </div>
+      <div class="intro-card">
+        <div class="num">ii.</div>
+        <h4>Kapalı devre veri havuzu</h4>
+        <p>Özel ve kamu bankalarının fiilen uyguladığı azami TL ve döviz mevduat faizleri. Veri Baro kontrolünde, kullanıcıya açık değil; yalnızca sonuç paylaşılır.</p>
+      </div>
+      <div class="intro-card">
+        <div class="num">iii.</div>
+        <h4>Yıllık dönem algoritması</h4>
+        <p>Aylık / saat bazlı dalgalanmaları ihmal eden, Yargıtay 12. HD içtihadı ile uyumlu birer yıllık dönemler bazında bileşik hesap.</p>
+      </div>
+    </div>
+
+    <div class="legal-block">
+      <div class="tag">Hukuki Not</div>
+      <div class="body">
+        Bu platformda Ankara Barosu yalnızca <strong>koordinasyon, veri derleme ve teknik altyapı sağlayıcı</strong> konumundadır.
+        Hesaplama çıktıları bilgilendirme amaçlı olup, nihai hukuki sorumluluk ilgili meslektaşa aittir.
+        Banka veri farklılıklarından veya uygulama sonuçlarından doğabilecek mali, hukuki ya da akdi sorumluluk Baro’ya atfedilemez;
+        bu sınır yorum yoluyla dahi genişletilemez.
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── BRÜT → NET ─────────────────────── -->
+  <section class="module" data-pane="brutnet">
+    <div class="module-head">
+      <div>
+        <h2>Brüt’ten <em>Net’e</em> dönüşüm.</h2>
+        <p class="desc">
+          SGK işçi payı, işsizlik sigortası, kümülatif gelir vergisi, damga vergisi ve asgari ücret istisnası dahil; tek bir aylık
+          dönem için bütün kesintileri ayrı kalemler halinde gösteren standart algoritma.
+        </p>
+      </div>
+      <div class="index">Modül <span>II</span></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Hesaplama Girdileri</h3>
+        <div class="card-sub">— Aylık brüt ücret · isteğe bağlı parametreler</div>
+
+        <div class="field">
+          <label>Aylık Brüt Ücret <span class="req">*</span></label>
+          <div class="field-with-suffix">
+            <input class="input" id="bn-brut" type="number" step="0.01" placeholder="0,00" value="50000" />
+            <span class="suffix">TL</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Yıl İçi Önceki Aylar Kümülatif Vergi Matrahı</label>
+          <div class="field-with-suffix">
+            <input class="input" id="bn-kumulatif" type="number" step="0.01" placeholder="0,00" value="0" />
+            <span class="suffix">TL</span>
+          </div>
+          <div class="helper">Yıl başından bu aya kadar gelir vergisi matrahına eklenmiş tutar. Boş bırakılırsa 0 kabul edilir (Ocak ayı varsayımı).</div>
+        </div>
+
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="bn-istisna" checked />
+            <span class="box"></span>
+            <span>Asgari ücret gelir & damga vergisi istisnasını uygula</span>
+          </label>
+        </div>
+
+        <details class="settings">
+          <summary>Mevzuat Parametreleri (2025)</summary>
+          <div class="body">
+            <div class="field-row">
+              <div class="field">
+                <label>Brüt Asgari Ücret</label>
+                <input class="input" id="cfg-asgari" type="number" step="0.01" value="26005.50" />
+              </div>
+              <div class="field">
+                <label>SGK Tavanı</label>
+                <input class="input" id="cfg-sgktavan" type="number" step="0.01" value="195041.40" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>SGK İşçi Payı %</label>
+                <input class="input" id="cfg-sgk" type="number" step="0.01" value="14" />
+              </div>
+              <div class="field">
+                <label>İşsizlik Sigortası %</label>
+                <input class="input" id="cfg-issizlik" type="number" step="0.01" value="1" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Damga Vergisi (binde)</label>
+              <input class="input" id="cfg-damga" type="number" step="0.001" value="7.59" />
+            </div>
+
+            <label style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:20px 0 10px;display:block">Gelir Vergisi Dilimleri (Yıllık Kümülatif, TL)</label>
+            <div id="gv-dilimler"></div>
+            <button type="button" class="add-row" id="add-bracket">+ Yeni Dilim Ekle</button>
+          </div>
+        </details>
+
+        <button class="btn" id="bn-calc">Hesapla <span class="arr">→</span></button>
+      </div>
+
+      <div class="result" id="bn-result">
+        <div class="result-eye">— Sonuç</div>
+        <h3 class="result-title">Net <em>ücret</em> dökümü</h3>
+        <div class="empty">Girdileri doldurup hesaplamayı başlatınız.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── NET → BRÜT ─────────────────────── -->
+  <section class="module" data-pane="netbrut">
+    <div class="module-head">
+      <div>
+        <h2>Net’ten <em>Brüt’e</em> tersine çözüm.</h2>
+        <p class="desc">
+          Hedeflenen net tutarı sağlayacak brüt değeri ikili arama (binary search) yöntemi ile, kümülatif vergi matrahı
+          ve asgari ücret istisnası dahil tüm parametreleri gözeterek tersinden çözer.
+        </p>
+      </div>
+      <div class="index">Modül <span>III</span></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Hedef Net Ücret</h3>
+        <div class="card-sub">— Aylık net · brüt karşılığı bulunur</div>
+
+        <div class="field">
+          <label>Aylık Net Ücret <span class="req">*</span></label>
+          <div class="field-with-suffix">
+            <input class="input" id="nb-net" type="number" step="0.01" placeholder="0,00" value="40000" />
+            <span class="suffix">TL</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Yıl İçi Önceki Aylar Kümülatif Vergi Matrahı</label>
+          <div class="field-with-suffix">
+            <input class="input" id="nb-kumulatif" type="number" step="0.01" placeholder="0,00" value="0" />
+            <span class="suffix">TL</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="nb-istisna" checked />
+            <span class="box"></span>
+            <span>Asgari ücret gelir & damga vergisi istisnasını uygula</span>
+          </label>
+        </div>
+
+        <div class="warn">
+          <strong>Not:</strong> Net→Brüt dönüşümü, Brüt→Net modülünün parametrelerini ortak kullanır. Mevzuat değişikliklerinde
+          ilgili parametreleri Brüt → Net sekmesindeki <em>Mevzuat Parametreleri</em> panelinden güncelleyiniz.
+        </div>
+
+        <button class="btn" id="nb-calc">Tersinden Çöz <span class="arr">→</span></button>
+      </div>
+
+      <div class="result" id="nb-result">
+        <div class="result-eye">— Sonuç</div>
+        <h3 class="result-title">Brüt <em>karşılık.</em></h3>
+        <div class="empty">Hedef net tutarı giriniz.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── İŞÇİLİK FAİZİ ──────────────────── -->
+  <section class="module" data-pane="iscifaiz">
+    <div class="module-head">
+      <div>
+        <h2>İşçilik alacaklarında <em>en yüksek</em> mevduat faizi.</h2>
+        <p class="desc">
+          Yargıtay 12. HD’nin yerleşik içtihadına uygun olarak <strong>birer yıllık dönemler</strong> halinde
+          bileşik hesap. Veri havuzu pilot aşamada manuel oran girişiyle simüle edilmektedir;
+          nihai sürümde özel ve kamu bankalarının fiilen uyguladığı azami oranlar kapalı devre veri havuzundan otomatik gelecektir.
+        </p>
+      </div>
+      <div class="index">Modül <span>IV</span></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Hesaplama Girdileri</h3>
+        <div class="card-sub">— Anapara · vade aralığı · yıllık oranlar</div>
+
+        <div class="field">
+          <label>Anapara (TL) <span class="req">*</span></label>
+          <div class="field-with-suffix">
+            <input class="input" id="if-anapara" type="number" step="0.01" placeholder="0,00" value="100000" />
+            <span class="suffix">TL</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Faiz Başlangıç Tarihi <span class="req">*</span></label>
+            <input class="input" id="if-baslangic" type="date" value="2020-01-15" />
+          </div>
+          <div class="field">
+            <label>Faiz Bitiş Tarihi <span class="req">*</span></label>
+            <input class="input" id="if-bitis" type="date" value="2025-01-15" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="if-bilesik" checked />
+            <span class="box"></span>
+            <span>Yıllık dönemler halinde bileşik hesapla (Y. 12. HD içtihadı)</span>
+          </label>
+        </div>
+
+        <div class="field" style="margin-top:22px">
+          <label>Yıllık Azami Mevduat Faiz Oranları</label>
+          <div id="if-yillar"></div>
+          <button type="button" class="add-row" id="if-yenile" style="margin-top:8px">↻ Tarih Aralığına Göre Yıllarını Yenile</button>
+        </div>
+
+        <button class="btn" id="if-calc">Faizi Hesapla <span class="arr">→</span></button>
+      </div>
+
+      <div class="result" id="if-result">
+        <div class="result-eye">— Sonuç</div>
+        <h3 class="result-title">Faiz <em>tahakkuku</em></h3>
+        <div class="empty">Anapara, vade aralığı ve yıllık oranları giriniz.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── DÖVİZ FAİZİ ────────────────────── -->
+  <section class="module" data-pane="dovizfaiz">
+    <div class="module-head">
+      <div>
+        <h2>Döviz alacaklarında <em>azami</em> mevduat faizi.</h2>
+        <p class="desc">
+          Yargıtay’ın istikrar bulan görüşü gereğince döviz cinsinden alacaklara <strong>aylık değil yıllık dönemler bazında</strong>
+          döviz mevduat faizi işletilir (12. HD 2010/32902 E.). UYAP modülünün aksine bu hesaplama gün/saat bazlı dalgalanmayı
+          dışarıda bırakır.
+        </p>
+      </div>
+      <div class="index">Modül <span>V</span></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Hesaplama Girdileri</h3>
+        <div class="card-sub">— Döviz cinsi · anapara · vade · yıllık oranlar</div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Döviz Cinsi <span class="req">*</span></label>
+            <select id="df-doviz">
+              <option value="USD">USD — ABD Doları</option>
+              <option value="EUR">EUR — Euro</option>
+              <option value="GBP">GBP — İngiliz Sterlini</option>
+              <option value="CHF">CHF — İsviçre Frangı</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Anapara <span class="req">*</span></label>
+            <input class="input" id="df-anapara" type="number" step="0.01" value="10000" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Faiz Başlangıç Tarihi <span class="req">*</span></label>
+            <input class="input" id="df-baslangic" type="date" value="2021-06-01" />
+          </div>
+          <div class="field">
+            <label>Faiz Bitiş Tarihi <span class="req">*</span></label>
+            <input class="input" id="df-bitis" type="date" value="2025-06-01" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="df-bilesik" checked />
+            <span class="box"></span>
+            <span>Yıllık dönemler halinde bileşik hesapla (Y. 12. HD 2025/1745 E.)</span>
+          </label>
+        </div>
+
+        <div class="field" style="margin-top:22px">
+          <label>Yıllık Azami Döviz Mevduat Faizi (%)</label>
+          <div id="df-yillar"></div>
+          <button type="button" class="add-row" id="df-yenile" style="margin-top:8px">↻ Tarih Aralığına Göre Yıllarını Yenile</button>
+        </div>
+
+        <button class="btn" id="df-calc">Faizi Hesapla <span class="arr">→</span></button>
+      </div>
+
+      <div class="result" id="df-result">
+        <div class="result-eye">— Sonuç</div>
+        <h3 class="result-title">Döviz <em>faiz</em> tahakkuku</h3>
+        <div class="empty">Döviz cinsi, vade ve oranları giriniz.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <h5>IUSTA Systems</h5>
+      <p>IUSTA RATE / CALCULE — Ankara Barosu’nun dijital dönüşüm vizyonu kapsamında geliştirilen kapalı devre hesaplama platformu. Sistem yalnızca hesaplama ve bilgilendirme amaçlıdır; nihai hukuki sorumluluk kullanıcıya aittir.</p>
+    </div>
+    <div>
+      <h5>Modüller</h5>
+      <p><a href="#" data-go="brutnet">Brüt → Net</a></p>
+      <p><a href="#" data-go="netbrut">Net → Brüt</a></p>
+      <p><a href="#" data-go="iscifaiz">İşçilik Faizi</a></p>
+      <p><a href="#" data-go="dovizfaiz">Döviz Faizi</a></p>
+    </div>
+    <div>
+      <h5>Künye</h5>
+      <p class="colophon">v 0.1 · Pilot</p>
+      <p class="colophon">Pilot — Ankara Barosu</p>
+      <p class="colophon">© MMXXVI</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ────────────────────────────────────────────────────────────────
+   IUSTA · RATE / CALCULE — hesaplama motoru
+   Bütün modüller burada. Veri: kapalı, yalnızca sonuç paylaşılır.
+──────────────────────────────────────────────────────────────── */
+
+/* yardımcı: TL formatlama */
+const fmtTL = n => (isFinite(n)?n:0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtNum = (n,d=2) => (isFinite(n)?n:0).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+
+/* ─── tab switching ─────────────────────────────────────────── */
+$$('.tab').forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.tab)));
+$$('footer a[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();switchTab(a.dataset.go);window.scrollTo({top:0,behavior:'smooth'})}));
+function switchTab(name){
+  $$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+  $$('.module').forEach(m=>m.classList.toggle('active',m.dataset.pane===name));
+}
+
+/* ─── Gelir vergisi dilimleri (varsayılan 2025) ─────────────── */
+let dilimler = [
+  {limit: 158000,    rate: 15},
+  {limit: 330000,    rate: 20},
+  {limit: 1200000,   rate: 27},
+  {limit: 4300000,   rate: 35},
+  {limit: Infinity,  rate: 40},
+];
+const dilimEl = $('#gv-dilimler');
+function renderDilimler(){
+  dilimEl.innerHTML='';
+  dilimler.forEach((d,i)=>{
+    const row=document.createElement('div');row.className='bracket';
+    row.innerHTML=`
+      <input class="input" type="number" step="any" value="${isFinite(d.limit)?d.limit:''}" placeholder="∞ üst sınırı boş bırakın" />
+      <input class="input" type="number" step="any" value="${d.rate}" />
+      <button type="button" data-i="${i}">sil</button>`;
+    const [limInp,rateInp,delBtn]=row.children;
+    limInp.addEventListener('input',()=>dilimler[i].limit=limInp.value===''?Infinity:+limInp.value);
+    rateInp.addEventListener('input',()=>dilimler[i].rate=+rateInp.value);
+    delBtn.addEventListener('click',()=>{dilimler.splice(i,1);renderDilimler()});
+    dilimEl.appendChild(row);
+  });
+}
+renderDilimler();
+$('#add-bracket').addEventListener('click',()=>{
+  dilimler.splice(dilimler.length-1,0,{limit:0,rate:0});
+  renderDilimler();
+});
+
+/* ─── kümülatif gelir vergisi hesabı ────────────────────────── */
+function gvKumulatif(matrah){
+  if(matrah<=0) return 0;
+  // dilimleri sıralı varsayalım (alt -> üst limitler)
+  const sorted=[...dilimler].sort((a,b)=>a.limit-b.limit);
+  let prev=0,tax=0;
+  for(const d of sorted){
+    const upper=Math.min(matrah,d.limit);
+    if(upper>prev){
+      tax += (upper-prev)*(d.rate/100);
+      prev=upper;
+    }
+    if(matrah<=d.limit) return tax;
+  }
+  return tax;
+}
+
+/* ─── Brüt → Net tek aylık ──────────────────────────────────── */
+function brutToNet(brut, kumulatif=0, istisna=true){
+  const sgkTavan = +$('#cfg-sgktavan').value || 0;
+  const sgkOran  = (+$('#cfg-sgk').value||0)/100;
+  const issOran  = (+$('#cfg-issizlik').value||0)/100;
+  const damgaOran= (+$('#cfg-damga').value||0)/1000;
+  const asgari   = +$('#cfg-asgari').value || 0;
+
+  const sgkMatrah = Math.min(brut,sgkTavan);
+  const sgkIsci   = sgkMatrah*sgkOran;
+  const issizlik  = sgkMatrah*issOran;
+  const gvMatrah  = brut - sgkIsci - issizlik;
+
+  // kümülatif esas: önceki kümülatif + bu ay matrahı
+  const gvOnce  = gvKumulatif(kumulatif);
+  const gvSonra = gvKumulatif(kumulatif + Math.max(gvMatrah,0));
+  let gelirVergisi = Math.max(0, gvSonra - gvOnce);
+  let damgaVergisi = brut * damgaOran;
+
+  let istisnaGV=0, istisnaDamga=0;
+  if(istisna && asgari>0){
+    // asgari ücretin aynı koşullarda vergisi
+    const sgkA = Math.min(asgari,sgkTavan)*sgkOran;
+    const issA = Math.min(asgari,sgkTavan)*issOran;
+    const matrahA = asgari - sgkA - issA;
+    // istisna: aynı ay için asgari ücret matrahına denk gelen vergi düşülür.
+    // Basitleştirilmiş yaklaşım: kümülatife değil, ayın kendi matrahından düş.
+    const vergiA  = gvKumulatif(Math.max(matrahA,0)); // ilk dilimden başlatılmış varsayım
+    istisnaGV    = Math.min(gelirVergisi, vergiA);
+    istisnaDamga = Math.min(damgaVergisi, asgari*damgaOran);
+    gelirVergisi = Math.max(0, gelirVergisi - istisnaGV);
+    damgaVergisi = Math.max(0, damgaVergisi - istisnaDamga);
+  }
+
+  const net = brut - sgkIsci - issizlik - gelirVergisi - damgaVergisi;
+
+  return {
+    brut, net,
+    sgkIsci, issizlik, gvMatrah,
+    gelirVergisi, damgaVergisi,
+    istisnaGV, istisnaDamga,
+    yeniKumulatif: kumulatif + Math.max(gvMatrah,0),
+  };
+}
+
+/* ─── render: Brüt → Net sonucu ─────────────────────────────── */
+$('#bn-calc').addEventListener('click',()=>{
+  const brut = +$('#bn-brut').value || 0;
+  const kum  = +$('#bn-kumulatif').value || 0;
+  const ist  = $('#bn-istisna').checked;
+  if(brut<=0){alert('Geçerli bir brüt tutar giriniz.');return}
+  const r = brutToNet(brut,kum,ist);
+  renderBnResult(r);
+});
+
+function renderBnResult(r){
+  const html = `
+    <div class="result-eye">— Sonuç</div>
+    <h3 class="result-title">Net <em>ücret</em> dökümü</h3>
+    <div class="bigfig-cap">Net Ücret</div>
+    <div class="bigfig">${fmtTL(r.net)} <small>TL</small></div>
+
+    <div class="kv"><span class="k">Brüt Ücret</span><span class="v">${fmtTL(r.brut)} ₺</span></div>
+    <div class="kv minus"><span class="k">SGK İşçi Payı (%${$('#cfg-sgk').value})</span><span class="v">−${fmtTL(r.sgkIsci)} ₺</span></div>
+    <div class="kv minus"><span class="k">İşsizlik Sigortası (%${$('#cfg-issizlik').value})</span><span class="v">−${fmtTL(r.issizlik)} ₺</span></div>
+    <div class="kv"><span class="k">Gelir Vergisi Matrahı</span><span class="v">${fmtTL(r.gvMatrah)} ₺</span></div>
+    <div class="kv minus"><span class="k">Gelir Vergisi (kümülatif)</span><span class="v">−${fmtTL(r.gelirVergisi+r.istisnaGV)} ₺</span></div>
+    ${r.istisnaGV>0?`<div class="kv plus"><span class="k">— Asgari ücret istisnası (GV)</span><span class="v">+${fmtTL(r.istisnaGV)} ₺</span></div>`:''}
+    <div class="kv minus"><span class="k">Damga Vergisi (binde ${$('#cfg-damga').value})</span><span class="v">−${fmtTL(r.damgaVergisi+r.istisnaDamga)} ₺</span></div>
+    ${r.istisnaDamga>0?`<div class="kv plus"><span class="k">— Asgari ücret istisnası (Damga)</span><span class="v">+${fmtTL(r.istisnaDamga)} ₺</span></div>`:''}
+    <div class="kv total"><span class="k">Net Ücret</span><span class="v">${fmtTL(r.net)} ₺</span></div>
+
+    <div class="warn" style="margin-top:22px"><strong>Önemli:</strong> Sonuçlar bilgilendirme amaçlıdır. Mevzuat parametreleri, dönem bazında <em>Mevzuat Parametreleri</em> panelinden güncellenmelidir.</div>
+  `;
+  $('#bn-result').innerHTML = html;
+}
+
+/* ─── Net → Brüt: ikili arama ile tersine çözüm ─────────────── */
+$('#nb-calc').addEventListener('click',()=>{
+  const hedefNet = +$('#nb-net').value || 0;
+  const kum      = +$('#nb-kumulatif').value || 0;
+  const ist      = $('#nb-istisna').checked;
+  if(hedefNet<=0){alert('Geçerli bir net tutar giriniz.');return}
+
+  // ikili arama: net monoton artan brut'a göre
+  let lo=hedefNet, hi=hedefNet*4+1000, sol=null;
+  for(let i=0;i<60;i++){
+    const mid=(lo+hi)/2;
+    const r=brutToNet(mid,kum,ist);
+    if(Math.abs(r.net-hedefNet)<0.005){sol=r;break}
+    if(r.net<hedefNet) lo=mid; else hi=mid;
+    sol=r;
+  }
+  if(!sol){alert('Çözüm bulunamadı.');return}
+  renderNbResult(sol,hedefNet);
+});
+
+function renderNbResult(r, hedef){
+  const html = `
+    <div class="result-eye">— Sonuç</div>
+    <h3 class="result-title">Brüt <em>karşılık</em></h3>
+    <div class="bigfig-cap">Aranan Brüt Ücret</div>
+    <div class="bigfig">${fmtTL(r.brut)} <small>TL</small></div>
+
+    <div class="kv"><span class="k">Hedef Net Ücret</span><span class="v">${fmtTL(hedef)} ₺</span></div>
+    <div class="kv"><span class="k">Hesaplanan Net</span><span class="v">${fmtTL(r.net)} ₺</span></div>
+    <div class="kv minus"><span class="k">SGK İşçi Payı</span><span class="v">−${fmtTL(r.sgkIsci)} ₺</span></div>
+    <div class="kv minus"><span class="k">İşsizlik Sigortası</span><span class="v">−${fmtTL(r.issizlik)} ₺</span></div>
+    <div class="kv minus"><span class="k">Gelir Vergisi (net)</span><span class="v">−${fmtTL(r.gelirVergisi)} ₺</span></div>
+    <div class="kv minus"><span class="k">Damga Vergisi (net)</span><span class="v">−${fmtTL(r.damgaVergisi)} ₺</span></div>
+    <div class="kv total"><span class="k">Brüt Tutar</span><span class="v">${fmtTL(r.brut)} ₺</span></div>
+
+    <div class="warn" style="margin-top:22px"><strong>Yöntem:</strong> İkili arama ile çözüldü; toleransı 0.005 TL.</div>
+  `;
+  $('#nb-result').innerHTML = html;
+}
+
+/* ─── faiz: yıllık satırlar ─────────────────────────────────── */
+function buildYears(startStr,endStr){
+  if(!startStr||!endStr) return [];
+  const s=new Date(startStr), e=new Date(endStr);
+  if(isNaN(s)||isNaN(e)||e<=s) return [];
+  const arr=[];
+  let cur=new Date(s);
+  while(cur<e){
+    const next=new Date(cur);
+    next.setFullYear(next.getFullYear()+1);
+    if(next>e){ arr.push({start:new Date(cur),end:new Date(e)}); break; }
+    arr.push({start:new Date(cur),end:new Date(next)});
+    cur=next;
+  }
+  return arr;
+}
+const fmtDate = d => d.toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'});
+const dayDiff = (a,b)=>Math.round((b-a)/86400000);
+
+function renderYearRows(containerId, years, ratesStore){
+  const c = $(containerId); c.innerHTML='';
+  years.forEach((y,i)=>{
+    const row=document.createElement('div');row.className='year-row';
+    const labelTxt = `${fmtDate(y.start)} → ${fmtDate(y.end)}`;
+    const days = dayDiff(y.start,y.end);
+    row.innerHTML=`
+      <span class="label">${labelTxt}</span>
+      <div class="field-with-suffix">
+        <input class="input" type="number" step="0.01" placeholder="0,00" value="${ratesStore[i]??''}" data-i="${i}" />
+        <span class="suffix">% / yıl</span>
+      </div>
+      <span class="label" style="text-align:right;color:var(--muted)">${days} gün</span>`;
+    row.querySelector('input').addEventListener('input',e=>{
+      ratesStore[e.target.dataset.i] = +e.target.value;
+    });
+    c.appendChild(row);
+  });
+}
+
+/* ─── İşçilik Faizi ─────────────────────────────────────────── */
+let ifYears=[], ifRates=[];
+function ifRefresh(){
+  ifYears = buildYears($('#if-baslangic').value,$('#if-bitis').value);
+  // varsayılan örnek oranlar: kullanıcıyı yönlendirici, gerçeklikten uzak değil
+  const defaults=[8.5,12.0,15.5,38.0,52.0,45.0,38.0,32.0];
+  while(ifRates.length<ifYears.length) ifRates.push(defaults[ifRates.length]??25);
+  ifRates.length=ifYears.length;
+  renderYearRows('#if-yillar',ifYears,ifRates);
+}
+$('#if-yenile').addEventListener('click',ifRefresh);
+$('#if-baslangic').addEventListener('change',ifRefresh);
+$('#if-bitis').addEventListener('change',ifRefresh);
+ifRefresh();
+
+$('#if-calc').addEventListener('click',()=>{
+  const ana = +$('#if-anapara').value||0;
+  const bilesik = $('#if-bilesik').checked;
+  if(ana<=0){alert('Anapara giriniz.');return}
+  if(ifYears.length===0){alert('Geçerli bir tarih aralığı giriniz.');return}
+  const rows=[];
+  let bakiye=ana, toplamFaiz=0;
+  ifYears.forEach((y,i)=>{
+    const oran = (ifRates[i]||0)/100;
+    const days = dayDiff(y.start,y.end);
+    // basit yıl kesri: 365 gün
+    const faiz = bakiye * oran * (days/365);
+    rows.push({...y, oran:ifRates[i]||0, days, basla:bakiye, faiz, bitir:bakiye+faiz});
+    toplamFaiz += faiz;
+    if(bilesik) bakiye += faiz;
+  });
+  renderIfResult(ana, rows, toplamFaiz, bilesik);
+});
+
+function renderIfResult(ana, rows, toplamFaiz, bilesik){
+  let html=`
+    <div class="result-eye">— Sonuç</div>
+    <h3 class="result-title">İşçilik <em>faiz</em> tahakkuku</h3>
+    <div class="bigfig-cap">Toplam Tahsil Edilebilir (Anapara + Faiz)</div>
+    <div class="bigfig">${fmtTL(ana+toplamFaiz)} <small>TL</small></div>
+
+    <div class="kv"><span class="k">Anapara</span><span class="v">${fmtTL(ana)} ₺</span></div>
+    <div class="kv plus"><span class="k">Toplam İşlemiş Faiz</span><span class="v">+${fmtTL(toplamFaiz)} ₺</span></div>
+    <div class="kv total"><span class="k">${bilesik?'Bileşik Toplam':'Basit Toplam'}</span><span class="v">${fmtTL(ana+toplamFaiz)} ₺</span></div>
+
+    <div class="tbl-wrap"><table class="iusta">
+      <thead><tr>
+        <th>Dönem</th><th class="right">Gün</th><th class="right">Oran %</th>
+        <th class="right">Bakiye Başı</th><th class="right">Faiz</th><th class="right">Bakiye Sonu</th>
+      </tr></thead><tbody>`;
+  rows.forEach(r=>{
+    html += `<tr>
+      <td>${fmtDate(r.start)} – ${fmtDate(r.end)}</td>
+      <td class="right">${r.days}</td>
+      <td class="right">${fmtNum(r.oran,2)}</td>
+      <td class="right">${fmtTL(r.basla)}</td>
+      <td class="right">${fmtTL(r.faiz)}</td>
+      <td class="right">${fmtTL(r.bitir)}</td>
+    </tr>`;
+  });
+  html += `<tr class="sumrow"><td colspan="4">TOPLAM</td><td class="right">${fmtTL(toplamFaiz)}</td><td class="right">${fmtTL(ana+toplamFaiz)}</td></tr>`;
+  html += `</tbody></table></div>
+    <div class="warn" style="margin-top:22px"><strong>Yöntem:</strong> Y. 12. HD içtihadı uyarınca <em>birer yıllık</em> dönemler halinde hesap. Bakiye başına yıllık oran × (gün/365) formülü uygulanmıştır.</div>`;
+  $('#if-result').innerHTML = html;
+}
+
+/* ─── Döviz Faizi ───────────────────────────────────────────── */
+let dfYears=[], dfRates=[];
+function dfRefresh(){
+  dfYears = buildYears($('#df-baslangic').value,$('#df-bitis').value);
+  const defaults=[1.5,2.0,3.5,4.0,4.5,4.2,3.8,3.5];
+  while(dfRates.length<dfYears.length) dfRates.push(defaults[dfRates.length]??3);
+  dfRates.length=dfYears.length;
+  renderYearRows('#df-yillar',dfYears,dfRates);
+}
+$('#df-yenile').addEventListener('click',dfRefresh);
+$('#df-baslangic').addEventListener('change',dfRefresh);
+$('#df-bitis').addEventListener('change',dfRefresh);
+dfRefresh();
+
+$('#df-calc').addEventListener('click',()=>{
+  const ana = +$('#df-anapara').value||0;
+  const cur = $('#df-doviz').value;
+  const bilesik = $('#df-bilesik').checked;
+  if(ana<=0){alert('Anapara giriniz.');return}
+  if(dfYears.length===0){alert('Geçerli bir tarih aralığı giriniz.');return}
+  const rows=[];
+  let bakiye=ana, toplamFaiz=0;
+  dfYears.forEach((y,i)=>{
+    const oran = (dfRates[i]||0)/100;
+    const days = dayDiff(y.start,y.end);
+    const faiz = bakiye * oran * (days/365);
+    rows.push({...y, oran:dfRates[i]||0, days, basla:bakiye, faiz, bitir:bakiye+faiz});
+    toplamFaiz += faiz;
+    if(bilesik) bakiye += faiz;
+  });
+  renderDfResult(ana, rows, toplamFaiz, bilesik, cur);
+});
+
+function renderDfResult(ana, rows, toplamFaiz, bilesik, cur){
+  let html=`
+    <div class="result-eye">— Sonuç (${cur})</div>
+    <h3 class="result-title">Döviz <em>faiz</em> tahakkuku</h3>
+    <div class="bigfig-cap">Toplam (${cur})</div>
+    <div class="bigfig">${fmtTL(ana+toplamFaiz)} <small>${cur}</small></div>
+
+    <div class="kv"><span class="k">Anapara</span><span class="v">${fmtTL(ana)} ${cur}</span></div>
+    <div class="kv plus"><span class="k">Toplam İşlemiş Faiz</span><span class="v">+${fmtTL(toplamFaiz)} ${cur}</span></div>
+    <div class="kv total"><span class="k">${bilesik?'Bileşik Toplam':'Basit Toplam'}</span><span class="v">${fmtTL(ana+toplamFaiz)} ${cur}</span></div>
+
+    <div class="tbl-wrap"><table class="iusta">
+      <thead><tr>
+        <th>Dönem</th><th class="right">Gün</th><th class="right">Oran %</th>
+        <th class="right">Bakiye Başı</th><th class="right">Faiz</th><th class="right">Bakiye Sonu</th>
+      </tr></thead><tbody>`;
+  rows.forEach(r=>{
+    html += `<tr>
+      <td>${fmtDate(r.start)} – ${fmtDate(r.end)}</td>
+      <td class="right">${r.days}</td>
+      <td class="right">${fmtNum(r.oran,2)}</td>
+      <td class="right">${fmtTL(r.basla)}</td>
+      <td class="right">${fmtTL(r.faiz)}</td>
+      <td class="right">${fmtTL(r.bitir)}</td>
+    </tr>`;
+  });
+  html += `<tr class="sumrow"><td colspan="4">TOPLAM</td><td class="right">${fmtTL(toplamFaiz)}</td><td class="right">${fmtTL(ana+toplamFaiz)}</td></tr>`;
+  html += `</tbody></table></div>
+    <div class="warn" style="margin-top:22px"><strong>Önemli:</strong> Y. 12. HD 2010/32902 E. ve 2025/1745 E. içtihadına uygun olarak yıllık dönemler bazında hesaplandı. UYAP modülünde aylık değişkenleri esas alan hatalı yöntem bu sistemde kullanılmamaktadır.</div>`;
+  $('#df-result').innerHTML = html;
+}
+
+/* otomatik ilk hesaplamalar */
+$('#bn-calc').click();
+$('#nb-calc').click();
+</script>
+</body>
+</html>
